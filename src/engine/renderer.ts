@@ -435,11 +435,11 @@ vec4 groundSample(vec2 w, float t, float rain) {
   float nBig = vnoise(w + vec2(91.0, 37.0), 74.0);
   float puddleNoise = vnoise(w + vec2(17.0, 63.0), 26.0);
 
-  bool inCourtyard = abs(w.x) <= 206.0 && w.y >= -162.0 && w.y <= 156.0;
-  bool inMainHall = abs(w.x) <= 104.0 && w.y >= -156.0 && w.y <= -96.0;
-  bool inVeranda = (abs(w.x) <= 126.0 && w.y >= -96.0 && w.y <= -70.0)
-                || (w.x >= -202.0 && w.x <= -140.0 && w.y >= -70.0 && w.y <= 78.0)
-                || (w.x >= 140.0 && w.x <= 202.0 && w.y >= -70.0 && w.y <= 78.0);
+  bool inCourtyard = abs(w.x) <= 218.0 && w.y >= -162.0 && w.y <= 156.0;
+  bool inMainHall = abs(w.x) <= 108.0 && w.y >= -156.0 && w.y <= -94.0;
+  bool inVeranda = (abs(w.x) <= 132.0 && w.y >= -94.0 && w.y <= -68.0)
+                || (w.x >= -214.0 && w.x <= -136.0 && w.y >= -64.0 && w.y <= 76.0)
+                || (w.x >= 136.0 && w.x <= 214.0 && w.y >= -64.0 && w.y <= 76.0);
 
   bool onStonePath = (abs(w.x) <= 30.0 && w.y >= -70.0 && w.y <= 240.0)
                   || (abs(w.y - 4.0) <= 22.0 && abs(w.x) <= 142.0)

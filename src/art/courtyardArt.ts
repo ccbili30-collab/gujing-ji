@@ -1,20 +1,22 @@
 import type { ObjectDef } from "../engine/types";
 import { ALPHA_LAMP, ALPHA_SOLID, ALPHA_SPIRIT, VoxelCanvas } from "./voxelBuilder";
 
-const STONE_DARK = 0x36404e;
-const STONE_MID = 0x4f5c6e;
-const STONE_LIGHT = 0x728091;
-const WALL_PLASTER = 0x9aa29c;
-const WALL_SHADE = 0x6c7576;
-const BRICK_DARK = 0x48525c;
-const WOOD_DARK = 0x36241c;
-const WOOD_MID = 0x5c3d2d;
-const PILLAR_RED = 0x822c26;
-const GOLD_TRIM = 0xd9a84e;
-const TILE_DARK = 0x222f42;
-const TILE_LIGHT = 0x3d5169;
-const RIDGE_GRAY = 0x7c8ea3;
-const WINDOW_GLOW = 0xffc46b;
+const STONE_DARK = 0x343f4d;
+const STONE_MID = 0x505e70;
+const STONE_LIGHT = 0x7c8b9c;
+const WALL_PLASTER = 0xb4b5aa;
+const WALL_SHADE = 0x7a8284;
+const BRICK_DARK = 0x45505c;
+const WOOD_DARK = 0x35221a;
+const WOOD_MID = 0x664331;
+const PILLAR_RED = 0x942f28;
+const PILLAR_RED_HI = 0xb03c32;
+const GOLD_TRIM = 0xe3b458;
+const TILE_DARK = 0x223044;
+const TILE_LIGHT = 0x415670;
+const RIDGE_GRAY = 0x92a4b8;
+const WINDOW_GLOW = 0xffca72;
+const WINDOW_SOFT = 0xe8ab54;
 const LANTERN_CORE = 0xffb347;
 const BARK_DARK = 0x30231d;
 const BARK_MID = 0x4a372c;
@@ -23,183 +25,302 @@ const LEAF_MID = 0x255246;
 const LEAF_TOP = 0x3a705b;
 const LEAF_BRIGHT = 0x4f8a6e;
 
-/** Ornate Main Hall of Cheng Manor (正堂 · 歇山青瓦飞檐 + 雕花门窗 + 石阶栏杆) */
+/** Ornate Main Hall of Cheng Manor (正堂 · 五开间高台基歇山飞檐 + 斗拱彩画 + 雕花隔扇门窗) */
 function makeMainHall(): ObjectDef {
-  const v = new VoxelCanvas(128, 68, 60, 101);
-  // Carved stone terrace + wide front steps + side balustrades
-  v.box(4, 6, 0, 123, 58, 5, STONE_MID, ALPHA_SOLID, 6);
-  v.box(4, 6, 5, 123, 58, 5, STONE_LIGHT, ALPHA_SOLID, 4);
-  v.box(48, 58, 0, 79, 64, 1, STONE_LIGHT, ALPHA_SOLID, 4);
-  v.box(50, 58, 2, 77, 61, 3, STONE_LIGHT, ALPHA_SOLID, 4);
-  // Carved step side-rails
-  v.box(46, 57, 0, 48, 64, 5, STONE_LIGHT, ALPHA_SOLID, 3);
-  v.box(79, 57, 0, 81, 64, 5, STONE_LIGHT, ALPHA_SOLID, 3);
+  const v = new VoxelCanvas(138, 72, 64, 101);
+  // Two-tier carved bluestone terrace + grand front steps + stone balustrades
+  v.box(3, 5, 0, 134, 62, 4, STONE_MID, ALPHA_SOLID, 6);
+  v.box(4, 6, 5, 133, 61, 6, STONE_LIGHT, ALPHA_SOLID, 4);
+  // Front wooden veranda deck
+  v.box(8, 50, 6, 129, 60, 6, WOOD_MID, ALPHA_SOLID, 4);
+  // Wide three-tier central staircase (踏跺)
+  v.box(50, 61, 0, 87, 69, 2, STONE_LIGHT, ALPHA_SOLID, 4);
+  v.box(52, 61, 3, 85, 66, 4, STONE_LIGHT, ALPHA_SOLID, 4);
+  v.box(54, 61, 5, 83, 63, 6, STONE_LIGHT, ALPHA_SOLID, 3);
+  // Carved step cheek rails (垂带石)
+  v.box(48, 60, 0, 50, 69, 6, STONE_LIGHT, ALPHA_SOLID, 3);
+  v.box(87, 60, 0, 89, 69, 6, STONE_LIGHT, ALPHA_SOLID, 3);
 
-  // Back & side plaster walls with lower stone wainscot
-  v.hollowBox(10, 10, 6, 117, 48, 28, WALL_PLASTER, 2, ALPHA_SOLID, 6);
-  v.hollowBox(10, 10, 6, 117, 48, 10, STONE_DARK, 2, ALPHA_SOLID, 4);
+  // Back & side whitewashed lime walls with lower granite dado (墙裙)
+  v.hollowBox(10, 9, 7, 127, 50, 32, WALL_PLASTER, 2, ALPHA_SOLID, 5);
+  v.hollowBox(10, 9, 7, 127, 50, 12, STONE_DARK, 2, ALPHA_SOLID, 4);
 
-  // Grand recessed front doorway with warm indoor lantern light spilling out
-  for (let z = 6; z <= 24; z++) {
-    for (let x = 53; x <= 74; x++) {
-      for (let y = 45; y <= 51; y++) v.clear(x, y, z);
+  // Grand recessed front doorway with warm indoor hall glow
+  for (let z = 7; z <= 27; z++) {
+    for (let x = 56; x <= 81; x++) {
+      for (let y = 47; y <= 53; y++) v.clear(x, y, z);
     }
   }
-  v.box(54, 41, 7, 73, 44, 22, WINDOW_GLOW, ALPHA_LAMP, 10);
-  // Half-open carved wooden door panels
-  v.box(52, 46, 6, 54, 52, 23, WOOD_MID, ALPHA_SOLID, 4);
-  v.box(73, 46, 6, 75, 52, 23, WOOD_MID, ALPHA_SOLID, 4);
+  v.box(57, 43, 8, 80, 46, 26, WINDOW_GLOW, ALPHA_LAMP, 8);
+  // Half-open carved vermilion-and-wood lattice doors
+  v.box(55, 48, 7, 57, 54, 26, PILLAR_RED, ALPHA_SOLID, 4);
+  v.box(80, 48, 7, 82, 54, 26, PILLAR_RED, ALPHA_SOLID, 4);
 
-  // Front lattice paper windows glowing warm amber
-  for (const [wx0, wx1] of [[20, 45], [82, 107]]) {
-    v.box(wx0, 46, 12, wx1, 49, 23, WINDOW_GLOW, ALPHA_LAMP, 8);
+  // Front wide lattice paper windows glowing warm amber
+  for (const [wx0, wx1] of [[19, 48], [89, 118]]) {
+    v.box(wx0, 48, 13, wx1, 51, 26, WINDOW_GLOW, ALPHA_LAMP, 7);
     for (let x = wx0; x <= wx1; x += 4) {
-      v.box(x, 47, 12, x, 49, 23, WOOD_DARK, ALPHA_SOLID, 2);
+      v.box(x, 49, 13, x, 51, 26, WOOD_DARK, ALPHA_SOLID, 2);
     }
-    for (let z = 12; z <= 23; z += 5) {
-      v.box(wx0, 47, z, wx1, 49, z, WOOD_DARK, ALPHA_SOLID, 2);
+    for (let z = 13; z <= 26; z += 4) {
+      v.box(wx0, 49, z, wx1, 51, z, WOOD_DARK, ALPHA_SOLID, 2);
     }
   }
 
-  // Vermilion veranda columns with white stone column bases (柱础)
-  for (const px of [10, 32, 51, 76, 95, 117]) {
-    v.box(px - 2, 51, 5, px + 2, 55, 7, STONE_LIGHT, ALPHA_SOLID, 3);
-    v.box(px - 1, 52, 7, px + 1, 54, 29, PILLAR_RED, ALPHA_SOLID, 4);
-    v.box(px - 1, 10, 6, px + 1, 12, 29, PILLAR_RED, ALPHA_SOLID, 4);
+  // Carved wooden veranda railings (美人靠) on left & right wings
+  for (const [rx0, rx1] of [[10, 47], [90, 127]]) {
+    v.box(rx0, 58, 7, rx1, 59, 12, WOOD_MID, ALPHA_SOLID, 4);
+    v.box(rx0, 58, 13, rx1, 59, 13, PILLAR_RED, ALPHA_SOLID, 3);
+    for (let x = rx0 + 3; x < rx1; x += 5) {
+      v.clear(x, 58, 9);
+      v.clear(x, 59, 9);
+      v.clear(x, 58, 10);
+      v.clear(x, 59, 10);
+    }
   }
-  // Eave beam, dougong brackets & gilded manor plaque ("程宅")
-  v.box(8, 51, 27, 119, 55, 30, WOOD_DARK, ALPHA_SOLID, 4);
-  v.box(52, 53, 24, 75, 56, 29, WOOD_DARK, ALPHA_SOLID, 3);
-  v.box(54, 55, 25, 73, 56, 28, GOLD_TRIM, ALPHA_SOLID, 4);
 
-  // Hanging red-amber porch lanterns
-  for (const lx of [46, 81]) {
-    v.box(lx, 55, 25, lx, 55, 27, WOOD_DARK, ALPHA_SOLID, 1);
-    v.box(lx - 1, 54, 20, lx + 1, 56, 24, LANTERN_CORE, ALPHA_LAMP, 5);
-    v.box(lx - 1, 54, 19, lx + 1, 56, 19, PILLAR_RED, ALPHA_SOLID, 2);
-    v.box(lx - 1, 54, 25, lx + 1, 56, 25, PILLAR_RED, ALPHA_SOLID, 2);
+  // Six thick vermilion veranda columns with carved white stone bases (柱础) + dougong brackets
+  for (const px of [10, 32, 53, 84, 105, 127]) {
+    v.box(px - 2, 55, 6, px + 2, 59, 8, STONE_LIGHT, ALPHA_SOLID, 3);
+    v.box(px - 1, 56, 8, px + 1, 58, 33, PILLAR_RED_HI, ALPHA_SOLID, 4);
+    v.box(px - 1, 9, 7, px + 1, 11, 33, PILLAR_RED, ALPHA_SOLID, 4);
+    // Dougong bracket cluster (斗拱)
+    v.box(px - 2, 55, 31, px + 2, 59, 33, GOLD_TRIM, ALPHA_SOLID, 3);
+  }
+  // Ornate architrave eave beam with gilded paint band + grand manor plaque ("程宅")
+  v.box(8, 55, 30, 129, 59, 33, WOOD_DARK, ALPHA_SOLID, 4);
+  v.box(10, 59, 31, 127, 59, 31, GOLD_TRIM, ALPHA_SOLID, 3);
+  v.box(55, 57, 26, 82, 60, 32, WOOD_DARK, ALPHA_SOLID, 3);
+  v.box(57, 59, 27, 80, 60, 31, GOLD_TRIM, ALPHA_SOLID, 4);
+
+  // Four hanging red-amber palace lanterns along front eaves
+  for (const lx of [22, 46, 91, 115]) {
+    v.box(lx, 59, 27, lx, 59, 30, WOOD_DARK, ALPHA_SOLID, 1);
+    v.box(lx - 1, 58, 22, lx + 1, 60, 26, LANTERN_CORE, ALPHA_LAMP, 5);
+    v.box(lx - 1, 58, 21, lx + 1, 60, 21, PILLAR_RED_HI, ALPHA_SOLID, 2);
+    v.box(lx - 1, 58, 27, lx + 1, 60, 27, PILLAR_RED_HI, ALPHA_SOLID, 2);
   }
 
   // Sweeping Tang-Sui upturned tiled roof + ridge beasts (鸱吻)
-  v.pitchedRoof(1, 3, 126, 60, 30, 24, TILE_DARK, TILE_LIGHT, RIDGE_GRAY, true);
-  // Extra upturned corner tips
-  for (const [cx, cy] of [[2, 4], [125, 4], [2, 59], [125, 59]]) {
-    v.box(cx - 1, cy - 1, 31, cx + 1, cy + 1, 33, RIDGE_GRAY, ALPHA_SOLID, 3);
+  v.pitchedRoof(1, 2, 136, 65, 34, 26, TILE_DARK, TILE_LIGHT, RIDGE_GRAY, true);
+  // Dramatic upturned flying eave tips (飞檐翘角)
+  for (const [cx, cy] of [[2, 3], [135, 3], [2, 64], [135, 64]]) {
+    v.box(cx - 1, cy - 1, 35, cx + 1, cy + 1, 38, RIDGE_GRAY, ALPHA_SOLID, 3);
   }
 
   return v.toObjectDef("main_hall", {
-    pivotX: 64,
-    pivotY: 38,
+    pivotX: 69,
+    pivotY: 40,
     lightScale: 2,
   });
 }
 
-/** Side Wing House (西厢房带狐影变体 / 东厢客房) */
+/**
+ * Grand Sui-Tang Three-Bay Wing Hall (东西厢房 · 78x128x60)
+ * Tall white-plaster + vermilion colonnade + two-tier bluestone plinth & steps + wooden railings
+ * + tall glowing lattice windows + carved South Gable moon window + hanging silk lanterns + upturned flying eaves!
+ */
 function makeSideWing(
   id: string,
   faceRight: boolean,
   warmWindow: boolean,
   showFoxShadow = false,
 ): ObjectDef {
-  const v = new VoxelCanvas(60, 102, 48, faceRight ? 202 : 203);
-  v.box(4, 4, 0, 55, 97, 4, STONE_MID, ALPHA_SOLID, 5);
-  v.hollowBox(8, 8, 5, 51, 93, 24, WALL_PLASTER, 2, ALPHA_SOLID, 6);
-  v.hollowBox(8, 8, 5, 51, 93, 9, STONE_DARK, 2, ALPHA_SOLID, 4);
+  const v = new VoxelCanvas(78, 128, 60, faceRight ? 202 : 203);
 
-  const frontX = faceRight ? 50 : 9;
-  const pillarX = faceRight ? 54 : 5;
+  // 1. Two-tier carved bluestone plinth (高台基) + wooden veranda deck
+  v.box(4, 5, 0, 73, 122, 4, STONE_MID, ALPHA_SOLID, 6);
+  v.box(5, 6, 5, 72, 121, 6, STONE_LIGHT, ALPHA_SOLID, 4);
 
-  // Doorway
-  for (let z = 5; z <= 20; z++) {
-    for (let y = 45; y <= 57; y++) {
-      v.clear(frontX - 1, y, z);
-      v.clear(frontX, y, z);
-      v.clear(frontX + 1, y, z);
+  const wallMinX = faceRight ? 9 : 19;
+  const wallMaxX = faceRight ? 58 : 68;
+  const frontWallX = faceRight ? wallMaxX : wallMinX;
+  const verandaMinX = faceRight ? 59 : 6;
+  const verandaMaxX = faceRight ? 71 : 18;
+  const pillarX = faceRight ? 69 : 8;
+  const stepMinX = faceRight ? 72 : 1;
+  const stepMaxX = faceRight ? 77 : 6;
+
+  // Wooden veranda floor planks along full courtyard frontage
+  v.box(verandaMinX, 8, 6, verandaMaxX, 119, 6, WOOD_MID, ALPHA_SOLID, 4);
+
+  // Grand central three-tier bluestone front stairs (踏跺) + stone cheek walls (垂带石)
+  v.box(stepMinX, 50, 0, stepMaxX, 78, 2, STONE_LIGHT, ALPHA_SOLID, 4);
+  if (faceRight) {
+    v.box(71, 52, 3, 75, 76, 4, STONE_LIGHT, ALPHA_SOLID, 4);
+    v.box(70, 54, 5, 73, 74, 6, STONE_LIGHT, ALPHA_SOLID, 3);
+  } else {
+    v.box(2, 52, 3, 6, 76, 4, STONE_LIGHT, ALPHA_SOLID, 4);
+    v.box(4, 54, 5, 7, 74, 6, STONE_LIGHT, ALPHA_SOLID, 3);
+  }
+  v.box(stepMinX, 48, 0, stepMaxX, 50, 6, STONE_LIGHT, ALPHA_SOLID, 3);
+  v.box(stepMinX, 78, 0, stepMaxX, 80, 6, STONE_LIGHT, ALPHA_SOLID, 3);
+
+  // 2. Tall dignified hall walls (z=7..33): dark granite dado + bright warm lime plaster
+  v.hollowBox(wallMinX, 10, 7, wallMaxX, 117, 33, WALL_PLASTER, 2, ALPHA_SOLID, 5);
+  v.hollowBox(wallMinX, 10, 7, wallMaxX, 117, 12, STONE_DARK, 2, ALPHA_SOLID, 4);
+
+  // Vertical vermilion corner pilasters on exterior walls so the building reads sharply from every angle
+  for (const px of [wallMinX, wallMaxX]) {
+    for (const py of [10, 117]) {
+      v.box(px - 1, py - 1, 7, px + 1, py + 1, 33, PILLAR_RED, ALPHA_SOLID, 4);
     }
   }
-  v.box(frontX - (faceRight ? 3 : -1), 46, 6, frontX - (faceRight ? 2 : -2), 56, 19, warmWindow ? WINDOW_GLOW : 0x4bc4a4, warmWindow ? ALPHA_LAMP : ALPHA_SPIRIT, 8);
 
-  // Lattice windows
-  const winCol = warmWindow ? WINDOW_GLOW : 0x57d6b4;
+  // 3. Wide carved central doorway facing courtyard (y=54..74, z=7..28)
+  for (let z = 7; z <= 27; z++) {
+    for (let y = 54; y <= 74; y++) {
+      v.clear(frontWallX - 1, y, z);
+      v.clear(frontWallX, y, z);
+      v.clear(frontWallX + 1, y, z);
+    }
+  }
+  const doorGlowCol = warmWindow ? WINDOW_GLOW : 0x56d8b4;
+  const doorGlowAlpha = warmWindow ? ALPHA_LAMP : ALPHA_SPIRIT;
+  const innerX = faceRight ? frontWallX - 3 : frontWallX + 2;
+  v.box(innerX, 55, 8, innerX + 1, 73, 26, doorGlowCol, doorGlowAlpha, 7);
+  // Half-open vermilion carved door panels
+  const panelX = faceRight ? frontWallX + 1 : frontWallX - 2;
+  v.box(panelX, 53, 7, panelX + 1, 56, 26, PILLAR_RED_HI, ALPHA_SOLID, 4);
+  v.box(panelX, 72, 7, panelX + 1, 75, 26, PILLAR_RED_HI, ALPHA_SOLID, 4);
+
+  // 4. Two tall, generous multi-pane lattice windows facing courtyard (y=18..46 and y=82..110, z=13..28)
+  const winCol = warmWindow ? WINDOW_GLOW : 0x5ce0bd;
   const winAlpha = warmWindow ? ALPHA_LAMP : ALPHA_SPIRIT;
-  for (const [wy0, wy1] of [[18, 38], [64, 84]]) {
-    v.box(frontX - 1, wy0, 10, frontX + 1, wy1, 20, winCol, winAlpha, 6);
-    // Haunted fox-tail & pointed-ears silhouette pressed behind the West Wing paper window!
+  for (const [wy0, wy1] of [[18, 46], [82, 110]]) {
+    v.box(frontWallX - 1, wy0, 13, frontWallX + 1, wy1, 28, winCol, winAlpha, 6);
+    // Haunted giant fox head, pointed ears & curling tail silhouette pressed behind the West Wing window!
     if (showFoxShadow && wy0 === 18) {
-      // Dark fox head & ears silhouette
-      v.box(frontX, 24, 12, frontX + 1, 28, 17, 0x0b1c1c, ALPHA_SOLID, 2);
-      v.box(frontX, 24, 18, frontX + 1, 25, 20, 0x0b1c1c, ALPHA_SOLID, 1);
-      v.box(frontX, 27, 18, frontX + 1, 28, 20, 0x0b1c1c, ALPHA_SOLID, 1);
-      // Huge curved tail silhouette across window pane!
-      v.box(frontX, 29, 11, frontX + 1, 35, 16, 0x0b1c1c, ALPHA_SOLID, 2);
-      v.box(frontX, 32, 16, frontX + 1, 36, 19, 0x0b1c1c, ALPHA_SOLID, 2);
+      v.box(frontWallX, 24, 15, frontWallX + 1, 30, 22, 0x0a1a1b, ALPHA_SOLID, 2);
+      v.box(frontWallX, 24, 23, frontWallX + 1, 26, 27, 0x0a1a1b, ALPHA_SOLID, 1);
+      v.box(frontWallX, 28, 23, frontWallX + 1, 30, 27, 0x0a1a1b, ALPHA_SOLID, 1);
+      v.box(frontWallX, 31, 14, frontWallX + 1, 41, 21, 0x0a1a1b, ALPHA_SOLID, 2);
+      v.box(frontWallX, 36, 21, frontWallX + 1, 43, 26, 0x0a1a1b, ALPHA_SOLID, 2);
     }
+    // Fine dark wood mullions
     for (let y = wy0; y <= wy1; y += 5) {
-      v.box(frontX, y, 10, frontX, y, 20, WOOD_DARK, ALPHA_SOLID, 2);
+      v.box(frontWallX, y, 13, frontWallX, y, 28, WOOD_DARK, ALPHA_SOLID, 2);
     }
-    v.box(frontX, wy0, 15, frontX, wy1, 15, WOOD_DARK, ALPHA_SOLID, 2);
+    for (let z = 13; z <= 28; z += 5) {
+      v.box(frontWallX, wy0, z, frontWallX, wy1, z, WOOD_DARK, ALPHA_SOLID, 2);
+    }
   }
 
-  for (const py of [10, 38, 62, 91]) {
-    v.box(pillarX - 1, py - 1, 5, pillarX + 1, py + 1, 25, PILLAR_RED, ALPHA_SOLID, 4);
+  // 5. Ornate SOUTH GABLE FACADE (y=117 — faces the default camera directly so the wing looks rich & noble!)
+  const gableMidX = Math.floor((wallMinX + wallMaxX) / 2);
+  // Decorative carved octagonal/moon lattice window (花窗) glowing warmly or eerily
+  v.box(gableMidX - 10, 116, 15, gableMidX + 10, 118, 27, warmWindow ? WINDOW_SOFT : 0x4cc4a6, winAlpha, 6);
+  // Octagonal timber frame & cross-bars around the South Gable window
+  v.box(gableMidX - 11, 116, 14, gableMidX + 11, 118, 15, WOOD_DARK, ALPHA_SOLID, 2);
+  v.box(gableMidX - 11, 116, 27, gableMidX + 11, 118, 28, WOOD_DARK, ALPHA_SOLID, 2);
+  v.box(gableMidX - 11, 116, 15, gableMidX - 10, 118, 27, WOOD_DARK, ALPHA_SOLID, 2);
+  v.box(gableMidX + 10, 116, 15, gableMidX + 11, 118, 27, WOOD_DARK, ALPHA_SOLID, 2);
+  for (let x = gableMidX - 6; x <= gableMidX + 6; x += 6) {
+    v.box(x, 117, 15, x, 118, 27, WOOD_DARK, ALPHA_SOLID, 2);
   }
-  v.box(pillarX - 1, 8, 24, pillarX + 1, 93, 26, WOOD_DARK, ALPHA_SOLID, 4);
-  // Porch lantern
-  v.box(pillarX - 1, 51, 18, pillarX + 1, 53, 22, LANTERN_CORE, ALPHA_LAMP, 5);
+  v.box(gableMidX - 10, 117, 21, gableMidX + 10, 118, 21, WOOD_DARK, ALPHA_SOLID, 2);
+  // South gable beam & gilded trim band
+  v.box(wallMinX, 116, 30, wallMaxX, 118, 33, WOOD_DARK, ALPHA_SOLID, 3);
+  v.box(wallMinX + 2, 118, 31, wallMaxX - 2, 118, 31, GOLD_TRIM, ALPHA_SOLID, 3);
+  // Carved bluestone plinth trim along south end
+  v.box(wallMinX, 118, 5, wallMaxX, 120, 7, STONE_LIGHT, ALPHA_SOLID, 3);
 
-  v.pitchedRoof(2, 2, 57, 99, 26, 19, TILE_DARK, TILE_LIGHT, RIDGE_GRAY, false);
+  // 6. Carved wooden veranda railings (美人靠) on north & south veranda bays
+  for (const [ry0, ry1] of [[12, 47], [81, 116]]) {
+    v.box(pillarX, ry0, 7, pillarX + (faceRight ? 1 : -1), ry1, 12, WOOD_MID, ALPHA_SOLID, 4);
+    v.box(pillarX, ry0, 13, pillarX + (faceRight ? 1 : -1), ry1, 13, PILLAR_RED_HI, ALPHA_SOLID, 3);
+    for (let y = ry0 + 3; y < ry1; y += 5) {
+      v.clear(pillarX, y, 9);
+      v.clear(pillarX, y, 10);
+    }
+  }
+
+  // 7. Four stately vermilion veranda columns with stone bases (柱础) + dougong brackets + eave beam + gilded plaque
+  for (const py of [11, 47, 81, 117]) {
+    v.box(pillarX - 2, py - 2, 6, pillarX + 2, py + 2, 8, STONE_LIGHT, ALPHA_SOLID, 3);
+    v.box(pillarX - 1, py - 1, 8, pillarX + 1, py + 1, 34, PILLAR_RED_HI, ALPHA_SOLID, 4);
+    v.box(pillarX - 2, py - 2, 31, pillarX + 2, py + 2, 34, GOLD_TRIM, ALPHA_SOLID, 3);
+  }
+  v.box(pillarX - 1, 8, 31, pillarX + 1, 120, 34, WOOD_DARK, ALPHA_SOLID, 4);
+  // Gilded wing hall plaque above doorway
+  const plaqueX = faceRight ? pillarX + 1 : pillarX - 2;
+  v.box(plaqueX, 57, 27, plaqueX + 1, 71, 32, WOOD_DARK, ALPHA_SOLID, 2);
+  v.box(plaqueX + (faceRight ? 1 : 0), 59, 28, plaqueX + (faceRight ? 1 : 0), 69, 31, GOLD_TRIM, ALPHA_SOLID, 3);
+
+  // 8. Hanging glowing silk palace lanterns flanking the veranda entrance AND at the south corner!
+  const lanternX = faceRight ? pillarX + 1 : pillarX - 1;
+  for (const ly of [49, 79, 119]) {
+    v.box(lanternX, ly, 28, lanternX, ly, 31, WOOD_DARK, ALPHA_SOLID, 1);
+    v.box(lanternX - 1, ly - 1, 22, lanternX + 1, ly + 1, 27, LANTERN_CORE, ALPHA_LAMP, 5);
+    v.box(lanternX - 1, ly - 1, 21, lanternX + 1, ly + 1, 21, PILLAR_RED_HI, ALPHA_SOLID, 2);
+    v.box(lanternX - 1, ly - 1, 28, lanternX + 1, ly + 1, 28, PILLAR_RED_HI, ALPHA_SOLID, 2);
+  }
+
+  // 9. Sweeping Sui-Tang hip-and-gable roof (歇山青瓦飞檐顶, z=35..58) + upturned corners + ridge beasts
+  v.pitchedRoof(2, 2, 75, 125, 35, 22, TILE_DARK, TILE_LIGHT, RIDGE_GRAY, false);
+  for (const [cx, cy] of [[3, 3], [74, 3], [3, 124], [74, 124]]) {
+    v.box(cx - 1, cy - 1, 36, cx + 1, cy + 1, 39, RIDGE_GRAY, ALPHA_SOLID, 3);
+  }
+  // Ornate carved gable peak bargeboards & finial (悬鱼惹草) on South Gable peak
+  const ridgeX = 39;
+  v.box(ridgeX - 2, 122, 54, ridgeX + 2, 124, 58, RIDGE_GRAY, ALPHA_SOLID, 3);
+  v.box(ridgeX - 1, 123, 47, ridgeX + 1, 124, 53, GOLD_TRIM, ALPHA_SOLID, 3);
 
   return v.toObjectDef(id, {
-    pivotX: 30,
-    pivotY: 51,
+    pivotX: 39,
+    pivotY: 64,
     lightScale: 2,
   });
 }
 
-/** Covered Courtyard Corridor (抄手游廊 - links halls cleanly!) */
+/** Covered Courtyard Corridor (抄手游廊 - taller, red pillars + railings) */
 function makeCorridor(): ObjectDef {
-  const v = new VoxelCanvas(46, 26, 32, 250);
-  v.box(0, 4, 0, 45, 21, 3, STONE_MID, ALPHA_SOLID, 5);
-  // Wooden railing & red pillars
-  for (const px of [3, 22, 42]) {
-    v.box(px - 1, 5, 4, px + 1, 7, 20, PILLAR_RED, ALPHA_SOLID, 4);
-    v.box(px - 1, 18, 4, px + 1, 20, 20, PILLAR_RED, ALPHA_SOLID, 4);
+  const v = new VoxelCanvas(52, 28, 38, 250);
+  v.box(0, 4, 0, 51, 23, 4, STONE_MID, ALPHA_SOLID, 5);
+  v.box(0, 5, 5, 51, 22, 5, STONE_LIGHT, ALPHA_SOLID, 3);
+  for (const px of [4, 25, 47]) {
+    v.box(px - 1, 5, 6, px + 1, 7, 25, PILLAR_RED_HI, ALPHA_SOLID, 4);
+    v.box(px - 1, 20, 6, px + 1, 22, 25, PILLAR_RED_HI, ALPHA_SOLID, 4);
   }
-  v.box(0, 5, 6, 45, 6, 8, WOOD_MID, ALPHA_SOLID, 4);
-  v.box(0, 19, 6, 45, 20, 8, WOOD_MID, ALPHA_SOLID, 4);
-  v.box(0, 5, 19, 45, 20, 21, WOOD_DARK, ALPHA_SOLID, 4);
-  v.pitchedRoof(0, 1, 45, 24, 21, 10, TILE_DARK, TILE_LIGHT, RIDGE_GRAY, true);
-  return v.toObjectDef("corridor_h", { pivotX: 23, pivotY: 13 });
+  v.box(0, 5, 8, 51, 6, 11, WOOD_MID, ALPHA_SOLID, 4);
+  v.box(0, 21, 8, 51, 22, 11, WOOD_MID, ALPHA_SOLID, 4);
+  v.box(0, 5, 24, 51, 22, 26, WOOD_DARK, ALPHA_SOLID, 4);
+  v.pitchedRoof(0, 1, 51, 26, 26, 11, TILE_DARK, TILE_LIGHT, RIDGE_GRAY, true);
+  return v.toObjectDef("corridor_h", { pivotX: 26, pivotY: 14 });
 }
 
-/** South Gatehouse with stone gate drums (长乐坡程宅朱漆大门 + 抱鼓石) */
+/** South Gatehouse with stone gate drums (长乐坡程宅朱漆大门 + 抱鼓石 + 飞檐门楼) */
 function makeGatehouse(): ObjectDef {
-  const v = new VoxelCanvas(88, 38, 46, 303);
-  v.box(4, 7, 0, 28, 30, 23, WALL_SHADE, ALPHA_SOLID, 6);
-  v.box(59, 7, 0, 83, 30, 23, WALL_SHADE, ALPHA_SOLID, 6);
-  v.box(4, 7, 0, 28, 30, 6, STONE_DARK, ALPHA_SOLID, 4);
-  v.box(59, 7, 0, 83, 30, 6, STONE_DARK, ALPHA_SOLID, 4);
+  const v = new VoxelCanvas(96, 40, 50, 303);
+  v.box(4, 7, 0, 31, 32, 26, WALL_PLASTER, ALPHA_SOLID, 5);
+  v.box(64, 7, 0, 91, 32, 26, WALL_PLASTER, ALPHA_SOLID, 5);
+  v.box(4, 7, 0, 31, 32, 8, STONE_DARK, ALPHA_SOLID, 4);
+  v.box(64, 7, 0, 91, 32, 8, STONE_DARK, ALPHA_SOLID, 4);
 
   // Carved stone gate drums (抱鼓石) flanking outside entrance
-  v.ellipsoid(26, 33, 5, 3.5, 3.2, 4.5, STONE_LIGHT, ALPHA_SOLID, 5);
-  v.ellipsoid(61, 33, 5, 3.5, 3.2, 4.5, STONE_LIGHT, ALPHA_SOLID, 5);
+  v.ellipsoid(29, 35, 5, 3.8, 3.4, 4.8, STONE_LIGHT, ALPHA_SOLID, 5);
+  v.ellipsoid(66, 35, 5, 3.8, 3.4, 4.8, STONE_LIGHT, ALPHA_SOLID, 5);
 
   // Open vermilion double doors folded inward with brass studs
-  v.box(28, 8, 2, 31, 24, 21, PILLAR_RED, ALPHA_SOLID, 4);
-  v.box(56, 8, 2, 59, 24, 21, PILLAR_RED, ALPHA_SOLID, 4);
-  v.box(29, 17, 0, 58, 20, 2, STONE_LIGHT, ALPHA_SOLID, 4);
+  v.box(31, 8, 2, 34, 26, 24, PILLAR_RED_HI, ALPHA_SOLID, 4);
+  v.box(61, 8, 2, 64, 26, 24, PILLAR_RED_HI, ALPHA_SOLID, 4);
+  v.box(32, 18, 0, 63, 22, 2, STONE_LIGHT, ALPHA_SOLID, 4);
 
-  // Overhead lintel + glowing gate lanterns
-  v.box(24, 10, 21, 63, 27, 25, WOOD_DARK, ALPHA_SOLID, 4);
-  for (const lx of [26, 61]) {
-    v.box(lx - 1, 27, 16, lx + 1, 29, 20, LANTERN_CORE, ALPHA_LAMP, 4);
-    v.box(lx - 1, 27, 21, lx + 1, 29, 21, PILLAR_RED, ALPHA_SOLID, 2);
+  // Overhead lintel + gilded plaque + glowing gate lanterns
+  v.box(26, 10, 24, 69, 29, 28, WOOD_DARK, ALPHA_SOLID, 4);
+  v.box(41, 28, 24, 54, 30, 27, GOLD_TRIM, ALPHA_SOLID, 3);
+  for (const lx of [28, 67]) {
+    v.box(lx - 1, 29, 17, lx + 1, 31, 22, LANTERN_CORE, ALPHA_LAMP, 4);
+    v.box(lx - 1, 29, 23, lx + 1, 31, 23, PILLAR_RED_HI, ALPHA_SOLID, 2);
   }
 
-  v.pitchedRoof(0, 2, 87, 34, 25, 17, TILE_DARK, TILE_LIGHT, RIDGE_GRAY, true);
+  v.pitchedRoof(0, 2, 95, 36, 28, 19, TILE_DARK, TILE_LIGHT, RIDGE_GRAY, true);
+  for (const [cx, cy] of [[1, 3], [94, 3], [1, 35], [94, 35]]) {
+    v.box(cx - 1, cy - 1, 29, cx + 1, cy + 1, 32, RIDGE_GRAY, ALPHA_SOLID, 3);
+  }
   return v.toObjectDef("gatehouse", {
-    pivotX: 44,
-    pivotY: 19,
+    pivotX: 48,
+    pivotY: 20,
     lightScale: 2,
   });
 }

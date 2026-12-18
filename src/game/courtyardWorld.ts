@@ -28,33 +28,33 @@ export function buildCourtyardSceneData(): {
   const staticObjects: WorldObject[] = [
     // Main Hall + East Wing + South Gatehouse (West Wing & Stone Well are rendered dynamically for haunted states!)
     { id: "main_hall", defId: "main_hall", x: 0, y: -124, alt: 0, rot: 0 },
-    { id: "east_wing", defId: "east_wing", x: 174, y: 2, alt: 0, rot: 0 },
+    { id: "east_wing", defId: "east_wing", x: 176, y: 4, alt: 0, rot: 0 },
     { id: "gatehouse", defId: "gatehouse", x: 0, y: 158, alt: 0, rot: 0 },
 
     // Covered wooden corridors connecting Main Hall cleanly to East & West Wings
-    { id: "corridor_l", defId: "corridor_h", x: -84, y: -116, alt: 0, rot: 0 },
-    { id: "corridor_r", defId: "corridor_h", x: 84, y: -116, alt: 0, rot: 0 },
+    { id: "corridor_l", defId: "corridor_h", x: -92, y: -116, alt: 0, rot: 0 },
+    { id: "corridor_r", defId: "corridor_h", x: 92, y: -116, alt: 0, rot: 0 },
 
     // Seamless Perimeter Walls + 4 Solid Corner Pillars (ZERO gaps!)
-    { id: "corner_nw", defId: "wall_corner", x: -206, y: -162, alt: 0, rot: 0 },
-    { id: "corner_ne", defId: "wall_corner", x: 206, y: -162, alt: 0, rot: 0 },
-    { id: "corner_sw", defId: "wall_corner", x: -206, y: 158, alt: 0, rot: 0 },
-    { id: "corner_se", defId: "wall_corner", x: 206, y: 158, alt: 0, rot: 0 },
+    { id: "corner_nw", defId: "wall_corner", x: -218, y: -162, alt: 0, rot: 0 },
+    { id: "corner_ne", defId: "wall_corner", x: 218, y: -162, alt: 0, rot: 0 },
+    { id: "corner_sw", defId: "wall_corner", x: -218, y: 158, alt: 0, rot: 0 },
+    { id: "corner_se", defId: "wall_corner", x: 218, y: 158, alt: 0, rot: 0 },
 
-    { id: "wall_n_l1", defId: "wall_h_long", x: -160, y: -162, alt: 0, rot: 0 },
-    { id: "wall_n_l2", defId: "wall_h_med", x: -94, y: -162, alt: 0, rot: 0 },
-    { id: "wall_n_r1", defId: "wall_h_long", x: 160, y: -162, alt: 0, rot: 0 },
-    { id: "wall_n_r2", defId: "wall_h_med", x: 94, y: -162, alt: 0, rot: 0 },
+    { id: "wall_n_l1", defId: "wall_h_long", x: -172, y: -162, alt: 0, rot: 0 },
+    { id: "wall_n_l2", defId: "wall_h_med", x: -100, y: -162, alt: 0, rot: 0 },
+    { id: "wall_n_r1", defId: "wall_h_long", x: 172, y: -162, alt: 0, rot: 0 },
+    { id: "wall_n_r2", defId: "wall_h_med", x: 100, y: -162, alt: 0, rot: 0 },
 
-    { id: "wall_s_l1", defId: "wall_h_long", x: -84, y: 158, alt: 0, rot: 0 },
-    { id: "wall_s_l2", defId: "wall_h_long", x: -164, y: 158, alt: 0, rot: 0 },
-    { id: "wall_s_r1", defId: "wall_h_long", x: 84, y: 158, alt: 0, rot: 0 },
-    { id: "wall_s_r2", defId: "wall_h_long", x: 164, y: 158, alt: 0, rot: 0 },
+    { id: "wall_s_l1", defId: "wall_h_long", x: -90, y: 158, alt: 0, rot: 0 },
+    { id: "wall_s_l2", defId: "wall_h_long", x: -174, y: 158, alt: 0, rot: 0 },
+    { id: "wall_s_r1", defId: "wall_h_long", x: 90, y: 158, alt: 0, rot: 0 },
+    { id: "wall_s_r2", defId: "wall_h_long", x: 174, y: 158, alt: 0, rot: 0 },
 
-    { id: "wall_w_top", defId: "wall_v_long", x: -206, y: -104, alt: 0, rot: 0 },
-    { id: "wall_w_bot", defId: "wall_v_long", x: -206, y: 100, alt: 0, rot: 0 },
-    { id: "wall_e_top", defId: "wall_v_long", x: 206, y: -104, alt: 0, rot: 0 },
-    { id: "wall_e_bot", defId: "wall_v_long", x: 206, y: 100, alt: 0, rot: 0 },
+    { id: "wall_w_top", defId: "wall_v_long", x: -218, y: -104, alt: 0, rot: 0 },
+    { id: "wall_w_bot", defId: "wall_v_long", x: -218, y: 100, alt: 0, rot: 0 },
+    { id: "wall_e_top", defId: "wall_v_long", x: 218, y: -104, alt: 0, rot: 0 },
+    { id: "wall_e_bot", defId: "wall_v_long", x: 218, y: 100, alt: 0, rot: 0 },
 
     // Ancient Multi-Bough Scholar Tree
     { id: "old_tree", defId: "old_tree", x: -104, y: -68, alt: 0, rot: 0.2 },
@@ -97,10 +97,10 @@ export function buildCourtyardSceneData(): {
     { id: "bamboo_out1", defId: "bamboo", x: -112, y: 196, alt: 0, rot: 0.5 },
     { id: "bamboo_out2", defId: "bamboo", x: 118, y: 194, alt: 0, rot: 1.4 },
 
-    { id: "banana_1", defId: "banana_plant", x: -158, y: 78, alt: 0, rot: 0.4 },
-    { id: "banana_2", defId: "banana_plant", x: 146, y: -88, alt: 0, rot: 1.9 },
-    { id: "banana_3", defId: "banana_plant", x: 158, y: 82, alt: 0, rot: 2.8 },
-    { id: "banana_4", defId: "banana_plant", x: -166, y: -62, alt: 0, rot: 0.9 },
+    { id: "banana_1", defId: "banana_plant", x: -164, y: 94, alt: 0, rot: 0.4 },
+    { id: "banana_2", defId: "banana_plant", x: 154, y: -92, alt: 0, rot: 1.9 },
+    { id: "banana_3", defId: "banana_plant", x: 164, y: 94, alt: 0, rot: 2.8 },
+    { id: "banana_4", defId: "banana_plant", x: -172, y: -86, alt: 0, rot: 0.9 },
   ];
 
   // Dense Susuki-style organic drifts of swaying wet grass around walls, well, tree & hillside
@@ -144,16 +144,16 @@ export function buildCourtyardSceneData(): {
   }
 
   const colliders: ColliderBox[] = [
-    { id: "main_hall", minX: -66, maxX: 66, minY: -160, maxY: -94 },
-    { id: "west_wing", minX: -206, maxX: -144, minY: -50, maxY: 54 },
-    { id: "east_wing", minX: 144, maxX: 206, minY: -50, maxY: 54 },
-    { id: "gate_l", minX: -45, maxX: -18, minY: 144, maxY: 176 },
-    { id: "gate_r", minX: 18, maxX: 45, minY: 144, maxY: 176 },
-    { id: "wall_n", minX: -215, maxX: 215, minY: -170, maxY: -152 },
-    { id: "wall_s_l", minX: -215, maxX: -42, minY: 150, maxY: 168 },
-    { id: "wall_s_r", minX: 42, maxX: 215, minY: 150, maxY: 168 },
-    { id: "wall_w", minX: -216, maxX: -196, minY: -168, maxY: 168 },
-    { id: "wall_e", minX: 196, maxX: 216, minY: -168, maxY: 168 },
+    { id: "main_hall", minX: -68, maxX: 68, minY: -160, maxY: -92 },
+    { id: "west_wing", minX: -216, maxX: -137, minY: -60, maxY: 68 },
+    { id: "east_wing", minX: 137, maxX: 216, minY: -60, maxY: 68 },
+    { id: "gate_l", minX: -48, maxX: -18, minY: 144, maxY: 176 },
+    { id: "gate_r", minX: 18, maxX: 48, minY: 144, maxY: 176 },
+    { id: "wall_n", minX: -226, maxX: 226, minY: -170, maxY: -152 },
+    { id: "wall_s_l", minX: -226, maxX: -45, minY: 150, maxY: 168 },
+    { id: "wall_s_r", minX: 45, maxX: 226, minY: 150, maxY: 168 },
+    { id: "wall_w", minX: -228, maxX: -208, minY: -168, maxY: 168 },
+    { id: "wall_e", minX: 208, maxX: 228, minY: -168, maxY: 168 },
     { id: "old_tree", minX: -115, maxX: -93, minY: -78, maxY: -58 },
     { id: "stone_well", minX: -102, maxX: -74, minY: 44, maxY: 72 },
     { id: "stone_table", minX: 56, maxX: 88, minY: 10, maxY: 42 },
@@ -163,19 +163,21 @@ export function buildCourtyardSceneData(): {
   ];
 
   const baseLights: PointLight[] = [
-    { x: 0, y: -90, radius: 128, strength: 1.12, r: 1.18, g: 0.85, b: 0.46 },
+    { x: 0, y: -90, radius: 136, strength: 1.15, r: 1.18, g: 0.85, b: 0.46 },
     { x: -42, y: 122, radius: 88, strength: 0.96, r: 1.15, g: 0.8, b: 0.42 },
     { x: 42, y: 122, radius: 88, strength: 0.96, r: 1.15, g: 0.8, b: 0.42 },
     { x: -58, y: -58, radius: 92, strength: 0.92, r: 1.14, g: 0.8, b: 0.44 },
     { x: 58, y: -58, radius: 92, strength: 0.92, r: 1.14, g: 0.8, b: 0.44 },
-    { x: 140, y: 4, radius: 96, strength: 0.88, r: 1.12, g: 0.78, b: 0.44 },
-    { x: 0, y: 158, radius: 84, strength: 0.82, r: 1.12, g: 0.75, b: 0.4 },
-    // Subtle eerie jade-cyan light seeping out of Yingwu's West Wing windows (without washing out her maid robes!)
-    { x: -162, y: 2, radius: 64, strength: 0.36, r: 0.42, g: 0.92, b: 0.82 },
-    // Soft warm porch spill so Yingwu's coral Tang robes read clearly at night
-    { x: -114, y: 12, radius: 52, strength: 0.34, r: 1.06, g: 0.86, b: 0.68 },
+    // East Wing warm veranda & south lantern glow
+    { x: 142, y: 4, radius: 108, strength: 1.02, r: 1.15, g: 0.82, b: 0.46 },
+    { x: 152, y: 66, radius: 82, strength: 0.85, r: 1.14, g: 0.78, b: 0.42 },
+    { x: 0, y: 158, radius: 88, strength: 0.86, r: 1.12, g: 0.75, b: 0.4 },
+    // West Wing eerie jade-cyan window glow + warm porch lantern light
+    { x: -168, y: -12, radius: 74, strength: 0.44, r: 0.42, g: 0.94, b: 0.82 },
+    { x: -144, y: 64, radius: 84, strength: 0.86, r: 1.14, g: 0.8, b: 0.44 },
+    { x: -118, y: 8, radius: 64, strength: 0.46, r: 1.1, g: 0.88, b: 0.66 },
     // Chen Bo's handheld lantern
-    { x: 118, y: 42, radius: 72, strength: 0.85, r: 1.16, g: 0.84, b: 0.45 },
+    { x: 118, y: 42, radius: 74, strength: 0.86, r: 1.16, g: 0.84, b: 0.45 },
   ];
 
   const hotspots: Hotspot[] = [

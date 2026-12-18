@@ -51,6 +51,23 @@ import {
 
 type GameMode = "splash" | "explore" | "dialogue" | "reveal" | "combat";
 
+const CN_NUMS = ["壹", "贰", "叁", "肆", "伍"];
+
+const CORNER_SVG = `<svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1 15V1H15" stroke="#dfb364" stroke-width="1.6"/><path d="M4.5 11.5V4.5H11.5V7.5H7.5V11.5H4.5Z" stroke="#a9864e" stroke-width="1.1"/></svg>`;
+const CORNER_SVG_JADE = `<svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1 15V1H15" stroke="#55e8c2" stroke-width="1.6"/><path d="M4.5 11.5V4.5H11.5V7.5H7.5V11.5H4.5Z" stroke="#2c9c82" stroke-width="1.1"/></svg>`;
+
+function cornerBrackets(jade = false): string {
+  const svg = jade ? CORNER_SVG_JADE : CORNER_SVG;
+  return `<span class="corner-orn tl">${svg}</span><span class="corner-orn tr">${svg}</span><span class="corner-orn bl">${svg}</span><span class="corner-orn br">${svg}</span>`;
+}
+
+const MIRROR_HALO_SVG = `<svg class="mirror-halo-svg" viewBox="0 0 132 132" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <circle cx="66" cy="66" r="62" stroke="#dfb364" stroke-opacity="0.45" stroke-width="1" stroke-dasharray="4 4"/>
+  <circle cx="66" cy="66" r="56" stroke="#a9864e" stroke-opacity="0.7" stroke-width="1.2"/>
+  <path d="M66 2L69 9L66 13L63 9Z M66 130L69 123L66 119L63 123Z M2 66L9 69L13 66L9 63Z M130 66L123 69L119 66L123 63Z" fill="#dfb364" fill-opacity="0.85"/>
+  <path d="M21 21L27 24L24 27Z M111 21L105 24L108 27Z M21 111L27 108L24 105Z M111 111L105 108L108 105Z" fill="#a9864e"/>
+</svg>`;
+
 class GujingGame {
   private renderer: SpriteStackRenderer;
   private canvas: HTMLCanvasElement;
@@ -62,7 +79,7 @@ class GujingGame {
   private mode: GameMode = "splash";
 
   private playerX = 0;
-  private playerY = 128;
+  private playerY = 104;
   private playerFacingRight = false;
   private aimDirX = 0;
   private aimDirY = -1;
@@ -118,6 +135,7 @@ class GujingGame {
 
   // DOM refs
   private root: HTMLElement;
+  private hudLayerEl!: HTMLElement;
   private splashEl!: HTMLElement;
   private mirrorModalEl!: HTMLElement;
   private titleCardEl!: HTMLElement;
@@ -169,10 +187,11 @@ class GujingGame {
     this.root.innerHTML = `
       <div class="stage-wrap">
         <canvas id="game-canvas"></canvas>
-        <div class="hud-layer">
+        <div id="hud-layer" class="hud-layer hidden">
           <div class="top-bar">
             <div class="title-card">
               <div class="title-row">
+                <span class="seal-stamp">壹</span>
                 <span class="game-title">古镜记</span>
                 <span class="chapter-tag">第一回 · 长乐坡夜宿</span>
               </div>
@@ -181,52 +200,72 @@ class GujingGame {
             </div>
             <div class="top-actions">
               <button id="btn-mirror-info" class="hud-btn">端详古镜</button>
-              <button id="btn-clues" class="hud-btn">线索簿 (0/5)</button>
-              <button id="btn-cam" class="hud-btn">回正视角</button>
+              <button id="btn-clues" class="hud-btn">卷宗 (0/5)</button>
+              <button id="btn-cam" class="hud-btn">正景</button>
               <button id="btn-mute" class="hud-btn">雨声：开</button>
             </div>
           </div>
 
-          <div id="clue-drawer" class="clue-drawer hidden"></div>
+          <div id="clue-drawer" class="clue-drawer ornate-panel hidden"></div>
           <div id="toast" class="toast hidden"></div>
-          <div id="combat-top" class="combat-top hidden"></div>
-          <div id="combat-bottom" class="combat-bottom hidden"></div>
-          <div id="dialogue-box" class="dialogue-box hidden"></div>
+          <div id="combat-top" class="combat-top ornate-panel hidden"></div>
+          <div id="combat-bottom" class="combat-bottom ornate-panel hidden"></div>
+          <div id="dialogue-box" class="dialogue-box ornate-panel hidden"></div>
           <button id="prompt-badge" class="prompt-badge hidden"></button>
         </div>
 
         <div id="mirror-modal" class="mirror-modal hidden">
-          <div class="mirror-card">
+          <div class="mirror-card ornate-panel">
+            ${cornerBrackets()}
             <img src="${mirrorImg}" alt="八寸古铜镜" />
             <div>
               <h3>侯先生留下的八寸古铜镜</h3>
               <p>镜身足有八寸宽，背面浮雕着青龙白虎朱雀玄武和一圈八卦纹路，铜锈里透着一股温润金光。</p>
-              <p style="color:var(--cyan)">老老师临走前反复嘱咐：“带上这面镜子，妖魔鬼怪不敢近身；遇上看不清底细的东西，拿镜面照它就是。”</p>
-              <button id="btn-close-mirror" class="hud-btn">收进腰间</button>
+              <p style="color:var(--jade)">老老师临走前反复嘱咐：“带上这面镜子，妖魔鬼怪不敢近身；遇上看不清底细的东西，拿镜面照它就是。”</p>
+              <button id="btn-close-mirror" class="standalone-btn">收进腰间</button>
             </div>
           </div>
         </div>
 
         <div id="splash-overlay" class="splash-overlay">
-          <div class="splash-card">
-            <img class="splash-emblem" src="${mirrorImg}" alt="八寸古铜镜" />
-            <div class="splash-kicker">取材自隋末王度《古镜记》· 像素堆叠志怪 RPG</div>
-            <h1>古镜记 · 长乐坡夜宿</h1>
+          <div class="splash-hero">
+            <div class="splash-kicker-row">
+              <span class="seal-stamp">志怪</span>
+              <span class="splash-kicker">取材自隋末王度《古镜记》</span>
+            </div>
+            <div class="splash-title-lockup">
+              <div class="splash-mirror-ring">
+                ${MIRROR_HALO_SVG}
+                <img class="splash-emblem" src="${mirrorImg}" alt="八寸古铜镜" />
+              </div>
+              <div>
+                <div class="splash-titles">
+                  <h1>古镜记</h1>
+                  <span class="seal-stamp vertical">第一回</span>
+                </div>
+                <div class="splash-chapter">长乐坡夜宿</div>
+              </div>
+            </div>
             <p class="splash-sub">
               长安城外一场瓢泼大雨，把你困在了老熟人程雄家的大院里。<br/>
-              包袱里那面老老师留下的八寸古铜镜，刚进门就开始隐隐发烫……
+              包袱里老老师留下的八寸古铜镜，刚迈过门槛便隐隐发烫……
             </p>
-            <div class="splash-tips">
-              • <strong>WASD</strong> 在雨夜合院里自由走动，<strong>Q / E</strong> 360° 旋转视角<br/>
-              • 按住 <strong>空格 / 鼠标右键</strong> 举起八寸古镜，照出水井、旧红绸和西厢丫鬟的异象<br/>
-              • 留意西厢窗户纸上晃过的黑影——凑齐线索、劝服提灯陈伯助阵，揭穿千年老狸真身
-            </div>
-            <button id="btn-start" class="start-btn">推门进院</button>
+            <button id="btn-start" class="start-btn">
+              <span class="seal-stamp">启</span>
+              <span>推门进院</span>
+            </button>
+          </div>
+          <div class="splash-footer-keys">
+            <span><span class="keycap">WASD</span>雨夜逛院</span>
+            <span><span class="keycap">Q / E</span>旋转视角</span>
+            <span><span class="keycap">空格 / 右键</span>举镜照妖</span>
+            <span><span class="keycap">F / 点击</span>打听探查</span>
           </div>
         </div>
       </div>
     `;
 
+    this.hudLayerEl = document.getElementById("hud-layer")!;
     this.splashEl = document.getElementById("splash-overlay")!;
     this.mirrorModalEl = document.getElementById("mirror-modal")!;
     this.titleCardEl = document.querySelector(".title-card") as HTMLElement;
@@ -389,7 +428,7 @@ class GujingGame {
     this.inv = createInvestigationState();
     this.combat = null;
     this.playerX = 0;
-    this.playerY = 128;
+    this.playerY = 104;
     this.camX = 0;
     this.camY = 90;
     this.camAngle = 0;
@@ -551,15 +590,19 @@ class GujingGame {
         ? `<div class="dialogue-choices">${line.choices
             .map(
               (c, i) =>
-                `<button class="choice-btn" data-choice="${i}">${i + 1}. ${c.label}</button>`,
+                `<button class="choice-btn" data-choice="${i}"><span class="seal-stamp">${CN_NUMS[i] ?? i + 1}</span><span>${c.label}</span></button>`,
             )
             .join("")}</div>`
-        : `<div class="dialogue-next">点击对话框或按 [空格 / Enter] 继续 ›</div>`;
+        : `<div class="dialogue-next">点击卷面或按 [空格 / Enter] 续看 ◈</div>`;
 
     this.dialogueEl.innerHTML = `
+      ${cornerBrackets()}
       <div class="portrait-frame"><img src="${portraitUrl}" alt="${line.speaker}" /></div>
       <div class="dialogue-body">
-        <div class="dialogue-speaker">${line.speaker}</div>
+        <div class="dialogue-speaker-row">
+          <span class="dialogue-speaker">${line.speaker}</span>
+          <span class="speaker-rule"></span>
+        </div>
         <div class="dialogue-text">${line.text}</div>
         ${choicesHtml}
       </div>
@@ -739,15 +782,18 @@ class GujingGame {
     if (c.bossStunned) bossTags.push(`<span class="pill danger">被镜声震晕</span>`);
 
     this.combatTopEl.innerHTML = `
+      ${cornerBrackets(true)}
       <div class="boss-head">
-        <img class="boss-portrait" src="${getPortraitUrl("yingwu_demon")}" alt="华山千年老狸" />
+        <div class="boss-portrait-wrap">
+          <img class="boss-portrait" src="${getPortraitUrl("yingwu_demon")}" alt="华山千年老狸" />
+        </div>
         <div class="boss-meta">
           <div class="boss-name-row">
             <span class="boss-name">华山千年老狸 · 鹦鹉真身</span>
-            <span style="font-size:12px;color:var(--muted)">第 ${c.turn} 回合 · 妖力 ${c.bossHp}/${c.bossMaxHp}</span>
+            <span class="boss-turn-stat">第 ${c.turn} 回合 · 妖力 ${c.bossHp}/${c.bossMaxHp}</span>
           </div>
           <div class="hp-track"><div class="hp-fill boss" style="width:${bossPct}%"></div></div>
-          <div class="boss-intent">动向：${getIntentLabel(c)}</div>
+          <div class="boss-intent">${getIntentLabel(c)}</div>
           ${bossTags.length ? `<div class="bag-pills" style="margin-top:6px;padding-top:6px">${bossTags.join("")}</div>` : ""}
         </div>
       </div>
@@ -762,30 +808,68 @@ class GujingGame {
     const playerTags: string[] = [];
     if (c.suspendedTurns > 0) playerTags.push(`<span class="pill">悬镜定阵 剩${c.suspendedTurns}回合</span>`);
     if (c.chenBoAlly) playerTags.push(`<span class="pill cyan">陈伯提灯助阵</span>`);
-    if (c.clueBonusReady) playerTags.push(`<span class="pill">看破底细（首照增伤）</span>`);
+    if (c.clueBonusReady) playerTags.push(`<span class="pill">看破底细 · 首照增伤</span>`);
 
-    const skills: { id: CombatActionId; key: string; name: string; desc: string }[] = [
-      { id: "mirror_beam", key: "1", name: "举镜直照（耗1光）", desc: "金光破隐 + 蒸发狐影 + 高额镜伤" },
+    const skills: {
+      id: CombatActionId;
+      seal: string;
+      kind: "mirror" | "sword" | "wine";
+      name: string;
+      cost: string;
+      desc: string;
+    }[] = [
+      {
+        id: "mirror_beam",
+        seal: "壹",
+        kind: "mirror",
+        name: "举镜直照",
+        cost: "耗 1 镜光",
+        desc: "破香灰隐身 + 蒸发狐影 + 高伤",
+      },
       {
         id: "suspend_mirror",
-        key: "2",
-        name: `悬镜定阵（耗1光${c.suspendCooldown > 0 ? ` · 冷却${c.suspendCooldown}` : ""}）`,
-        desc: "古镜悬空2回合：清幻影、减伤并反伤",
+        seal: "贰",
+        kind: "mirror",
+        name: "悬镜定阵",
+        cost: c.suspendCooldown > 0 ? `冷却 ${c.suspendCooldown} 回合` : "耗 1 镜光 · 续2回",
+        desc: "古镜悬空清幻影，减伤并反伤",
       },
-      { id: "mirror_chime", key: "3", name: "敲镜清音（+1光）", desc: "打断老狸蓄力大招并震晕；平时回血" },
-      { id: "sword_slash", key: "4", name: "佩剑斩击（+1光）", desc: "踏步前斩造成高伤并积攒镜光" },
-      { id: "splash_wine", key: "5", name: `泼长乐陈酿（剩${c.wineUses}）`, desc: "灌醉老狸2回合，攻减且怕镜光" },
+      {
+        id: "mirror_chime",
+        seal: "叁",
+        kind: "mirror",
+        name: "敲镜清音",
+        cost: "回 +1 镜光",
+        desc: "打断蓄力大招震晕；平时回血",
+      },
+      {
+        id: "sword_slash",
+        seal: "肆",
+        kind: "sword",
+        name: "佩剑斩击",
+        cost: "回 +1 镜光",
+        desc: "踏步拔剑横斩，高伤并攒镜光",
+      },
+      {
+        id: "splash_wine",
+        seal: "伍",
+        kind: "wine",
+        name: "泼长乐陈酿",
+        cost: `余 ${c.wineUses} 坛`,
+        desc: "灌醉老狸2回合，降攻且怕镜光",
+      },
     ];
 
     const logHtml = c.log.slice(0, 2).map((line) => `<div>${line}</div>`).join("");
 
     this.combatBottomEl.innerHTML = `
+      ${cornerBrackets()}
       <div class="combat-status-row">
         <div class="player-vitals">
           <img class="player-mini-portrait" src="${getPortraitUrl("wangdu")}" alt="王度" />
-          <span style="font-size:13px;font-weight:700;color:var(--gold-bright);white-space:nowrap">王度 ${c.playerHp}/${c.playerMaxHp}</span>
-          <div class="hp-track" style="max-width:140px"><div class="hp-fill player" style="width:${playerPct}%"></div></div>
-          <div class="charge-pips">古镜金光 ${pips}</div>
+          <span class="player-name-hp">王度 ${c.playerHp}/${c.playerMaxHp}</span>
+          <div class="hp-track" style="max-width:142px"><div class="hp-fill player" style="width:${playerPct}%"></div></div>
+          <div class="charge-pips">古镜灵光 ${pips}</div>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap">${playerTags.join("")}</div>
       </div>
@@ -794,9 +878,13 @@ class GujingGame {
         ${skills
           .map(
             (s) => `
-          <button class="skill-btn" data-act="${s.id}" ${canUseAction(c, s.id) ? "" : "disabled"}>
-            <strong>[${s.key}] ${s.name}</strong>
-            <span>${s.desc}</span>
+          <button class="skill-btn" data-act="${s.id}" data-kind="${s.kind}" ${canUseAction(c, s.id) ? "" : "disabled"}>
+            <div class="skill-head">
+              <span class="skill-name">${s.name}</span>
+              <span class="seal-stamp">${s.seal}</span>
+            </div>
+            <div class="skill-cost">${s.cost}</div>
+            <span class="skill-desc">${s.desc}</span>
           </button>`,
           )
           .join("")}
@@ -809,7 +897,7 @@ class GujingGame {
   }
 
   private renderClueDrawer(): void {
-    this.clueBtnEl.textContent = `线索簿 (${this.inv.clues.size}/5)`;
+    this.clueBtnEl.textContent = `卷宗 (${this.inv.clues.size}/5)`;
     this.clueBtnEl.classList.toggle("active", this.clueDrawerOpen);
     if (!this.clueDrawerOpen) {
       this.clueDrawerEl.classList.add("hidden");
@@ -819,7 +907,7 @@ class GujingGame {
 
     const items = Array.from(this.inv.clues).map((id) => {
       const info = CLUE_CATALOG[id];
-      return `<div class="clue-item"><strong>${info.title}</strong><p>${info.summary}</p></div>`;
+      return `<div class="clue-item"><strong>◆ ${info.title}</strong><p>${info.summary}</p></div>`;
     });
 
     const bagPills: string[] = [`<span class="pill">八寸古铜镜</span>`];
@@ -827,7 +915,8 @@ class GujingGame {
     if (this.inv.chenBoJoined) bagPills.push(`<span class="pill cyan">同伴：提灯陈伯</span>`);
 
     this.clueDrawerEl.innerHTML = `
-      <h3><span>查到的怪事线索</span><span>${this.inv.clues.size}/5</span></h3>
+      ${cornerBrackets()}
+      <h3><span>长乐坡异事卷宗</span><span class="seal-stamp">${this.inv.clues.size}/5</span></h3>
       ${
         items.length > 0
           ? items.join("")
@@ -838,6 +927,7 @@ class GujingGame {
   }
 
   private updateUi(): void {
+    this.hudLayerEl.classList.toggle("hidden", this.mode === "splash");
     this.renderClueDrawer();
     const inCombat = this.mode === "combat";
     this.titleCardEl.classList.toggle("hidden", inCombat);
@@ -860,9 +950,9 @@ class GujingGame {
       this.objectiveEl.textContent = "华山千年老狸现出真身！";
     } else if (this.inv.clues.size >= 3) {
       this.objectiveEl.textContent =
-        "线索齐了！去西厢房前找丫鬟鹦鹉对质，或直接按住空格/右键举古镜照她！";
+        "线索齐了！去西厢前找鹦鹉对质，或按住空格/右键直接照她";
     } else {
-      this.objectiveEl.textContent = `在程雄大院转转、聊聊怪事、举镜扫扫水井和墙角（已查明 ${this.inv.clues.size}/5 条线索）。`;
+      this.objectiveEl.textContent = `在程雄大院逛逛、打听怪事，举镜照照水井与墙角（线索 ${this.inv.clues.size}/5）`;
     }
 
     if (this.mode === "explore" && this.nearestHotspot) {
@@ -1138,8 +1228,8 @@ class GujingGame {
     objects.push({
       id: "west_wing",
       defId: showWindowFoxShadow ? "west_wing_shadow" : "west_wing",
-      x: -174,
-      y: 2,
+      x: -176,
+      y: 4,
       alt: 0,
       rot: 0,
     });
