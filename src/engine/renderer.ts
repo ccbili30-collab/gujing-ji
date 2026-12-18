@@ -284,12 +284,12 @@ void main() {
 
   // Auto-detect emissive spirit eyes/fire and warm lantern/mirror glow pixels!
   int infoFlags = 16 | 128; // OBJECT | PRELIT_SPRITE (preserve handcrafted pixel shading!)
-  if (texel.g > 0.72 && texel.b > 0.62 && texel.r < 0.58) {
+  if (texel.g > 0.78 && texel.b > 0.68 && (texel.g - texel.r) > 0.24) {
     infoFlags |= 32; // SPIRIT (blazing jade-cyan demon eyes & tail flames!)
-  } else if (texel.r > 0.90 && texel.g > 0.70 && texel.b < 0.56) {
+  } else if (texel.r > 0.94 && texel.g > 0.72 && texel.b < 0.44) {
     infoFlags |= 4;  // LAMP (warm glowing amber lantern!)
-  } else if (texel.r > 0.93 && texel.g > 0.87 && texel.b > 0.62) {
-    infoFlags |= 4;  // LAMP (blazing golden-white ancient mirror face!)
+  } else if (texel.r > 0.97 && texel.g > 0.93 && texel.b > 0.70) {
+    infoFlags |= 4;  // LAMP (blazing golden-white ancient mirror starburst core!)
   }
   if (v_fx.z > 0.5) infoFlags |= 64; // MIRROR REACTIVE
 

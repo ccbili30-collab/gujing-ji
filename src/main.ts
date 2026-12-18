@@ -90,15 +90,21 @@ class GujingGame {
   private mirrorActive = false;
   private mirrorHoldOnYingwu = 0;
 
-  // Reveal & Combat choreography timers
+  // Reveal & Combat multi-frame animation timers
   private revealTimer = 0;
+  private mirrorHoldTime = 0;
   private yingwuTransformed = false;
   private yingwuFlash = 0;
   private bossFlash = 0;
   private playerFlash = 0;
   private combatBeamTimer = 0;
-  private playerSlashTimer = 0;
-  private bossLungeTimer = 0;
+  private playerAnimKind: "none" | "slash" | "mirror" = "none";
+  private playerAnimTimer = 0;
+  private playerAnimDur = 0.58;
+  private bossAttackDelay = 0;
+  private bossAttackTimer = 0;
+  private bossAttackDur = 0.64;
+  private bossAttackHitFired = false;
   private eerieMood = 0;
 
   private particles: Particle[] = [];
@@ -637,42 +643,55 @@ class GujingGame {
 
   private runCombatAction(action: CombatActionId): void {
     if (!this.combat) return;
+    if (this.playerAnimTimer > 0 || this.bossAttackDelay > 0 || this.bossAttackTimer > 0) return;
     const events = executeCombatTurn(this.combat, action);
 
+    let hasBossStrike = false;
     for (const evt of events) {
       if (evt.type === "mirror_beam") {
-        this.combatBeamTimer = 0.82;
+        this.playerAnimKind = "mirror";
+        this.playerAnimDur = 0.62;
+        this.playerAnimTimer = 0.62;
+        this.combatBeamTimer = 0.85;
         this.bossFlash = 0.95;
         this.addShake(3.0, 0.32);
         this.sound.playChime(784);
-        this.spawnBurst(-120, 6, 20, 20, 1.0, 0.94, 0.64, true, 54);
+        this.spawnBurst(-118, 10, 20, 18, 1.0, 0.94, 0.64, true, 54);
       } else if (evt.type === "suspend_mirror") {
+        this.playerAnimKind = "mirror";
+        this.playerAnimDur = 0.62;
+        this.playerAnimTimer = 0.62;
         this.sound.playChime(659);
-        this.spawnBurst(-92, 10, 36, 18, 1.0, 0.92, 0.56, true, 38);
+        this.spawnBurst(-74, 14, 36, 16, 1.0, 0.92, 0.56, true, 38);
       } else if (evt.type === "chime") {
+        this.playerAnimKind = "mirror";
+        this.playerAnimDur = 0.56;
+        this.playerAnimTimer = 0.56;
         this.sound.playChime(880);
         this.bossFlash = 0.6;
-        this.spawnSlashArc(-92, 10, 22, 1.0, 0.93, 0.68);
+        this.spawnSlashArc(-74, 14, 22, 1.0, 0.93, 0.68);
       } else if (evt.type === "slash") {
-        this.playerSlashTimer = 0.45;
+        this.playerAnimKind = "slash";
+        this.playerAnimDur = 0.58;
+        this.playerAnimTimer = 0.58;
         this.sound.playSlash();
         this.bossFlash = 0.85;
-        this.addShake(2.4, 0.22);
-        this.spawnSlashArc(-110, 8, 18, 0.95, 0.98, 1.0);
+        this.addShake(2.6, 0.24);
       } else if (evt.type === "wine") {
+        this.playerAnimKind = "slash";
+        this.playerAnimDur = 0.45;
+        this.playerAnimTimer = 0.45;
         this.sound.playSlash();
-        this.spawnBurst(-120, 6, 16, 18, 0.94, 0.66, 0.25, true, 40);
-      } else if (evt.type === "boss_mist") {
-        this.bossLungeTimer = 0.42;
-        this.sound.playRevealShock();
-        this.spawnBurst(-120, 6, 14, 24, 0.34, 0.98, 0.82, true, 56);
-      } else if (evt.type === "boss_hit") {
-        this.bossLungeTimer = 0.48;
-        this.sound.playHit();
-        this.playerFlash = 0.85;
-        this.addShake(3.2, 0.28);
-        this.spawnSlashArc(this.playerX, this.playerY, 18, 0.95, 0.32, 0.38);
+        this.spawnBurst(-118, 10, 16, 18, 0.94, 0.66, 0.25, true, 40);
+      } else if (evt.type === "boss_mist" || evt.type === "boss_hit") {
+        hasBossStrike = true;
       }
+    }
+
+    // Queue Fox Demon's 4-frame predatory claw-lunge right after Wang Du's action finishes!
+    if (hasBossStrike && this.combat.outcome === "ongoing") {
+      this.bossAttackDelay = 0.46;
+      this.bossAttackHitFired = false;
     }
 
     if (this.combat.outcome === "victory") {
@@ -884,8 +903,33 @@ class GujingGame {
     if (this.bossFlash > 0) this.bossFlash = Math.max(0, this.bossFlash - dt * 2.5);
     if (this.playerFlash > 0) this.playerFlash = Math.max(0, this.playerFlash - dt * 2.6);
     if (this.combatBeamTimer > 0) this.combatBeamTimer = Math.max(0, this.combatBeamTimer - dt);
-    if (this.playerSlashTimer > 0) this.playerSlashTimer = Math.max(0, this.playerSlashTimer - dt);
-    if (this.bossLungeTimer > 0) this.bossLungeTimer = Math.max(0, this.bossLungeTimer - dt);
+    if (this.playerAnimTimer > 0) {
+      this.playerAnimTimer = Math.max(0, this.playerAnimTimer - dt);
+      if (this.playerAnimTimer === 0) this.playerAnimKind = "none";
+    }
+    if (this.bossAttackDelay > 0) {
+      this.bossAttackDelay = Math.max(0, this.bossAttackDelay - dt);
+      if (this.bossAttackDelay === 0) {
+        this.bossAttackTimer = this.bossAttackDur;
+        this.bossAttackHitFired = false;
+      }
+    }
+    if (this.bossAttackTimer > 0) {
+      this.bossAttackTimer = Math.max(0, this.bossAttackTimer - dt);
+      const progress = 1 - this.bossAttackTimer / this.bossAttackDur;
+      if (progress >= 0.5 && !this.bossAttackHitFired) {
+        this.bossAttackHitFired = true;
+        this.sound.playHit();
+        this.playerFlash = 0.85;
+        this.addShake(3.4, 0.28);
+        this.spawnBurst(this.playerX, this.playerY, 18, 16, 0.34, 1.0, 0.84, true, 46);
+      }
+    }
+    if (this.mirrorActive) {
+      this.mirrorHoldTime += dt;
+    } else {
+      this.mirrorHoldTime = 0;
+    }
 
     // Smooth cinematic zoom transition
     this.targetZoom =
@@ -1114,17 +1158,35 @@ class GujingGame {
     // HD-2D True-Pixel Characters & Monsters (rendered inside the exact same 3D depth buffer!)
     const actors: ActorSprite[] = [];
 
-    // Wang Du: idle / mirror battle stance (default art faces LEFT; flipX=true faces RIGHT)
-    const slashOffset = this.playerSlashTimer > 0 ? Math.sin((this.playerSlashTimer / 0.45) * Math.PI) * 32 : 0;
-    const walkBob = this.isMoving && this.mode === "explore" ? Math.abs(Math.sin(this.walkCycle * Math.PI * 0.5)) * 2.2 : 0;
-    const wangUseMirrorSprite = this.mirrorActive || this.mode === "combat" || this.mode === "reveal" || this.playerSlashTimer > 0;
+    // Wang Du: real 4-frame walk cycle, 4-frame iaido sword slash, and 4-frame mirror exorcism cast!
+    let wangSprite = "wangdu_idle";
+    let slashOffset = 0;
+    if (this.playerAnimTimer > 0 && this.playerAnimKind === "slash") {
+      const prog = 1 - this.playerAnimTimer / this.playerAnimDur;
+      const f = Math.min(3, Math.floor(prog * 4));
+      wangSprite = `wangdu_slash_${f}`;
+      slashOffset = Math.sin(prog * Math.PI) * 34;
+    } else if (this.playerAnimTimer > 0 && this.playerAnimKind === "mirror") {
+      const prog = 1 - this.playerAnimTimer / this.playerAnimDur;
+      const f = Math.min(3, Math.floor(prog * 4));
+      wangSprite = `wangdu_mirror_${f}`;
+    } else if (this.mirrorActive || this.mode === "reveal") {
+      const f = this.mirrorHoldTime < 0.12 ? 0 : this.mirrorHoldTime < 0.24 ? 1 : 2;
+      wangSprite = `wangdu_mirror_${f}`;
+    } else if (this.mode === "combat") {
+      wangSprite = "wangdu_mirror_3";
+    } else if (this.isMoving && this.mode === "explore") {
+      const f = Math.floor(this.walkCycle) % 4;
+      wangSprite = `wangdu_walk_${f}`;
+    }
+
     const wangFlipRight = this.mode === "combat" || this.mode === "reveal" ? false : this.playerFacingRight;
     actors.push({
       id: "wangdu",
-      spriteId: wangUseMirrorSprite ? "wangdu_mirror" : "wangdu_idle",
+      spriteId: wangSprite,
       x: this.playerX + this.aimDirX * slashOffset,
       y: this.playerY + this.aimDirY * slashOffset,
-      alt: walkBob,
+      alt: 0,
       flipX: wangFlipRight,
       flash: this.playerFlash,
       shadowRadiusX: 11,
@@ -1168,13 +1230,14 @@ class GujingGame {
       const sy = trembling ? Math.cos(this.time * 43) * 1.2 : 0;
 
       if (!this.yingwuTransformed) {
+        const yFrame = Math.floor(this.time * 3.4) % 4;
         actors.push({
           id: "yingwu",
-          spriteId: "yingwu_human",
+          spriteId: `yingwu_human_${yFrame}`,
           x: -124,
           y: 6,
           alt: 0,
-          flipX: false, // faces right-down toward courtyard
+          flipX: false,
           mirrorReactive: true,
           flash: this.yingwuFlash,
           spiritGlow: this.mirrorHoldOnYingwu > 0.05 ? 0.65 : 0,
@@ -1184,20 +1247,28 @@ class GujingGame {
           shadowRadiusY: 5,
         });
       } else {
-        const lungeProgress = this.bossLungeTimer > 0 ? Math.sin((this.bossLungeTimer / 0.48) * Math.PI) : 0;
-        const bossX = -118 + lungeProgress * 30;
-        const bossY = 10 + lungeProgress * 5;
-        const breathBob = this.inv.ending === "none" ? Math.sin(this.time * 3.8) * 1.2 : 0;
-        const veiledShimmer = this.combat?.bossVeiled ? 0.55 : 0.0;
+        let demonSprite: string;
+        let lungeOffset = 0;
+        if (this.bossAttackTimer > 0) {
+          const prog = 1 - this.bossAttackTimer / this.bossAttackDur;
+          const f = Math.min(3, Math.floor(prog * 4));
+          demonSprite = `yingwu_demon_attack_${f}`;
+          lungeOffset = Math.sin(prog * Math.PI) * 28;
+        } else {
+          const f = Math.floor(this.time * 5.4) % 4;
+          demonSprite = `yingwu_demon_idle_${f}`;
+        }
+        const bossX = -118 + lungeOffset;
+        const bossY = 10 + lungeOffset * 0.16;
+        const veiledShimmer = this.combat?.bossVeiled ? 0.52 : 0.0;
 
         actors.push({
           id: "yingwu_demon",
-          spriteId: "yingwu_demon",
+          spriteId: demonSprite,
           x: bossX,
           y: bossY,
-          alt: Math.max(0, breathBob),
-          flipX: false, // faces right straight at Wang Du!
-          scale: 1.0 + lungeProgress * 0.08,
+          alt: 0,
+          flipX: false,
           mirrorReactive: true,
           flash: Math.max(this.yingwuFlash, this.bossFlash),
           spiritGlow: this.inv.ending === "none" ? veiledShimmer : 0,
@@ -1323,6 +1394,7 @@ class GujingGame {
         this.aimDirX = -0.98;
         this.aimDirY = -0.16;
         this.mirrorActive = true;
+        this.mirrorHoldTime = 0.5;
         this.wellEyesTimer = 2.0;
         const [sx, sy] = this.renderer.worldToScreen(this.buildRenderScene(), -124, 6, 0);
         this.mouseLogicalX = sx;
@@ -1362,6 +1434,13 @@ class GujingGame {
         this.camZoom = 1.28;
         this.enterCombat();
         this.runCombatAction("suspend_mirror");
+        // Showcase Fox Demon's roaring claw strike vs Wang Du's blazing starburst mirror cast!
+        this.playerAnimKind = "mirror";
+        this.playerAnimDur = 1.0;
+        this.playerAnimTimer = 0.42; // Frame 2 = golden starburst!
+        this.bossAttackDelay = 0;
+        this.bossAttackDur = 1.0;
+        this.bossAttackTimer = 0.42; // Frame 2 = ferocious forward claw slash!
         this.combatBeamTimer = 0.8;
         this.bossFlash = 0;
         this.particles = [];

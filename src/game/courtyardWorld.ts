@@ -170,8 +170,10 @@ export function buildCourtyardSceneData(): {
     { x: 58, y: -58, radius: 92, strength: 0.92, r: 1.14, g: 0.8, b: 0.44 },
     { x: 140, y: 4, radius: 96, strength: 0.88, r: 1.12, g: 0.78, b: 0.44 },
     { x: 0, y: 158, radius: 84, strength: 0.82, r: 1.12, g: 0.75, b: 0.4 },
-    // Eerie jade-cyan light seeping out of Yingwu's West Wing windows!
-    { x: -136, y: 2, radius: 86, strength: 0.68, r: 0.32, g: 0.98, b: 0.84 },
+    // Subtle eerie jade-cyan light seeping out of Yingwu's West Wing windows (without washing out her maid robes!)
+    { x: -162, y: 2, radius: 64, strength: 0.36, r: 0.42, g: 0.92, b: 0.82 },
+    // Soft warm porch spill so Yingwu's coral Tang robes read clearly at night
+    { x: -114, y: 12, radius: 52, strength: 0.34, r: 1.06, g: 0.86, b: 0.68 },
     // Chen Bo's handheld lantern
     { x: 118, y: 42, radius: 72, strength: 0.85, r: 1.16, g: 0.84, b: 0.45 },
   ];
