@@ -1,0 +1,8 @@
+node_modules/
+dist/
+out/
+release/
+.local/
+tools/sprites_config.json
+
+

@@ -1,0 +1,21 @@
+{
+  "name": "gujing-ji",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "description": "古镜记 · 第一回：长乐坡夜宿 — TypeScript + WebGL2 像素堆叠东方志怪 RPG",
+  "scripts": {
+    "dev": "vite",
+    "check": "tsc --noEmit",
+    "test": "tsx --test tests/*.test.ts",
+    "build": "npm run check && vite build --mode solo && node tools/solo.mjs",
+    "verify": "node tools/verify-render.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "playwright-core": "^1.56.1",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.1"
+  }
+}

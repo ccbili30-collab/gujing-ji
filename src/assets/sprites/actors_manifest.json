@@ -1,0 +1,62 @@
+{
+  "width": 512,
+  "height": 111,
+  "sprites": {
+    "wangdu_idle": {
+      "x": 2,
+      "y": 2,
+      "w": 32,
+      "h": 63,
+      "worldScale": 0.68,
+      "footOffsetY": 2
+    },
+    "wangdu_mirror": {
+      "x": 36,
+      "y": 2,
+      "w": 73,
+      "h": 68,
+      "worldScale": 0.66,
+      "footOffsetY": 2
+    },
+    "yingwu_human": {
+      "x": 111,
+      "y": 2,
+      "w": 36,
+      "h": 78,
+      "worldScale": 0.54,
+      "footOffsetY": 2
+    },
+    "chengxiong": {
+      "x": 149,
+      "y": 2,
+      "w": 42,
+      "h": 73,
+      "worldScale": 0.62,
+      "footOffsetY": 2
+    },
+    "chenbo": {
+      "x": 193,
+      "y": 2,
+      "w": 56,
+      "h": 74,
+      "worldScale": 0.58,
+      "footOffsetY": 2
+    },
+    "yingwu_demon": {
+      "x": 251,
+      "y": 2,
+      "w": 107,
+      "h": 107,
+      "worldScale": 0.66,
+      "footOffsetY": 3
+    },
+    "fox_phantom": {
+      "x": 360,
+      "y": 2,
+      "w": 84,
+      "h": 77,
+      "worldScale": 0.5,
+      "footOffsetY": 2
+    }
+  }
+}
